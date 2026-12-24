@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body th:replace="~{email/layout :: wrap(~{:: section}, 'Payslip dispatch finished')}">
+<section>
+  <p style="margin:0 0 16px;">Payslip dispatch for <strong th:text="${runLabel}">Month Year</strong>
+    has finished.</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
+         style="background:#eef1f8;border-radius:6px;font-size:14px;color:#1f2a44;">
+    <tr>
+      <td style="padding:12px 20px;color:#8a8f98;">Sent</td>
+      <td style="padding:12px 20px;font-weight:bold;text-align:right;" th:text="${sent}">0</td>
+    </tr>
+    <tr>
+      <td style="padding:0 20px 12px;color:#8a8f98;">Skipped (already sent)</td>
+      <td style="padding:0 20px 12px;font-weight:bold;text-align:right;" th:text="${skipped}">0</td>
+    </tr>
+    <tr>
+      <td style="padding:0 20px 14px;color:#8a8f98;">Failed</td>
+      <td style="padding:0 20px 14px;font-weight:bold;text-align:right;" th:text="${failed}">0</td>
+    </tr>
+  </table>
+  <p th:if="${failed > 0}" style="margin:16px 0 0;color:#7a2f2c;">
+    <strong>Action needed:</strong> <span th:text="${failed}">0</span> payslip(s) failed to
+    send. Open the run and retry the failed employees.</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:14px;">
+    <tr>
+      <td style="background:#1f2a44;border-radius:6px;">
+        <a th:href="${dashboardUrl}" style="display:inline-block;padding:11px 26px;color:#ffffff;
+           font-size:14px;font-weight:bold;text-decoration:none;">Open Payroll</a>
+      </td>
+    </tr>
+  </table>
+</section>
+</body>
+</html>

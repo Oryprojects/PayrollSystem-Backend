@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body th:replace="~{email/layout :: wrap(~{:: section}, ${title})}">
+<section>
+  <p style="margin:0 0 16px;">Dear <span th:text="${name}">Employee</span>,</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
+         th:style="${approved}
+           ? 'background:#eefaf0;border-left:4px solid #2e8b57;border-radius:4px;'
+           : 'background:#fdf2f2;border-left:4px solid #d9534f;border-radius:4px;'">
+    <tr>
+      <td style="padding:12px 16px;font-size:13px;line-height:1.6;"
+          th:style="${approved} ? 'color:#1e5c39;' : 'color:#7a2f2c;'">
+        <span th:text="${message}">Decision detail text.</span>
+      </td>
+    </tr>
+  </table>
+  <p style="margin:16px 0 0;color:#8a8f98;font-size:12px;">
+    Questions about this decision? Reach out to HR.</p>
+</section>
+</body>
+</html>

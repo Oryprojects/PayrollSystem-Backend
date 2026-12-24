@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Payslip</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 12px; color: #333; margin: 0; padding: 20px; }
+        .header-table { width: 100%; border-bottom: 2px solid #2563eb; padding-bottom: 15px; margin-bottom: 20px; }
+        .header-table td { vertical-align: middle; }
+        .company-name { font-size: 24px; font-weight: bold; color: #1e3a8a; margin: 0 0 5px 0;}
+        .company-address { font-size: 12px; color: #64748b; margin: 0;}
+        .payslip-title { font-size: 20px; font-weight: bold; text-align: right; color: #0f172a;}
+        
+        .info-table { width: 100%; margin-bottom: 25px; border-collapse: collapse; }
+        .info-table th { text-align: left; background-color: #f8fafc; padding: 8px; border: 1px solid #e2e8f0; font-weight: 600; width: 25%;}
+        .info-table td { padding: 8px; border: 1px solid #e2e8f0; width: 25%; }
+
+        .salary-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .salary-table th { background-color: #1e40af; color: white; padding: 10px; border: 1px solid #1e40af; text-align: left;}
+        .salary-table td { padding: 8px 10px; border: 1px solid #e2e8f0; }
+        .salary-table .amount { text-align: right; }
+        .salary-table .total-row { font-weight: bold; background-color: #f1f5f9; }
+        
+        .net-pay-section { margin-top: 20px; padding: 15px; background-color: #f0fdf4; border: 1px solid #bbf7d0; display: flex; justify-content: space-between; align-items: center;}
+        .net-pay-title { font-size: 16px; font-weight: bold; color: #166534; }
+        .net-pay-amount { font-size: 22px; font-weight: bold; color: #15803d; }
+        .amount-words { margin-top: 10px; font-style: italic; color: #475569; }
+        
+        .footer { margin-top: 40px; text-align: center; color: #94a3b8; font-size: 10px; border-top: 1px solid #e2e8f0; padding-top: 10px;}
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width: 70%;">
+                <!-- Logo path assumes static base64 or linked logo -->
+                <h1 class="company-name">Ory Folks Pvt Ltd</h1>
+                <p class="company-address">D.No 25/11/123, Savithri Nagar 3rd Street,<br/>Vedayapalem, Nellore, AP - 524004, India</p>
+                <p class="company-address">Phone: +91 0861-4500024 | Email: info@oryfolks.com</p>
+            </td>
+            <td style="width: 30%; text-align: right;">
+                <div class="payslip-title">PAYSLIP</div>
+                <div style="font-size: 14px; font-weight: bold; margin-top: 5px;" th:text="${payPeriod}">January 2026</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="info-table">
+        <tr>
+            <th>Employee Name</th>
+            <td th:text="${employeeName}">Rajesh Kumar</td>
+            <th>Pay Period</th>
+            <td th:text="${payPeriod}">January 2026</td>
+        </tr>
+        <tr>
+            <th>Employee ID</th>
+            <td th:text="${employeeId}">EMP001</td>
+            <th>Pay Date</th>
+            <td th:text="${payDate}">31 Jan 2026</td>
+        </tr>
+        <tr>
+            <th>Designation</th>
+            <td th:text="${designation}">Software Engineer</td>
+            <th>Working Days (Cycle)</th>
+            <td th:text="${workingDays}">26</td>
+        </tr>
+        <tr>
+            <th>Department</th>
+            <td th:text="${department}">Engineering</td>
+            <th>LOP Days</th>
+            <td th:text="${lopDays}">1</td>
+        </tr>
+        <tr>
+            <th>Date of Joining</th>
+            <td th:text="${joinDate}">10 Aug 2023</td>
+            <th>Bank Name</th>
+            <td th:text="${bankName}">HDFC Bank</td>
+        </tr>
+        <tr>
+            <th>Gender</th>
+            <td th:text="${gender}">Male</td>
+            <th>Account No</th>
+            <td th:text="${accountNoMasked}">XXXXXXXXXX1234</td>
+        </tr>
+        <tr>
+            <th>PAN Number</th>
+            <td th:text="${panNumber}">ABCDE1234F</td>
+            <th>PF Number</th>
+            <td th:text="${pfNumber}">APNELL000000000</td>
+        </tr>
+        <tr>
+            <th>UAN Number</th>
+            <td th:text="${uanNumber}">100000000000</td>
+            <th></th>
+            <td></td>
+        </tr>
+    </table>
+
+    <table style="width: 100%; border-collapse: separate; border-spacing: 15px 0; margin-left: -15px; margin-right: -15px;">
+        <tr>
+            <!-- EARNINGS COLUMN -->
+            <td style="width: 50%; vertical-align: top;">
+                <table class="salary-table">
+                    <tr>
+                        <th>EARNINGS</th>
+                        <th class="amount">AMOUNT (₹)</th>
+                    </tr>
+                    <tr><td>Basic Salary</td><td class="amount" th:text="${basic}">10000.00</td></tr>
+                    <tr><td>HRA</td><td class="amount" th:text="${hra}">5000.00</td></tr>
+                    <tr><td>Dearness Allowance</td><td class="amount" th:text="${da}">0.00</td></tr>
+                    <tr><td>Conveyance Allowance</td><td class="amount" th:text="${conveyance}">2813.00</td></tr>
+                    <tr><td>Medical Allowance</td><td class="amount" th:text="${medical}">1563.00</td></tr>
+                    <tr><td>Special Allowance</td><td class="amount" th:text="${specialAllowance}">5624.00</td></tr>
+                    <tr><td>Performance Allowance</td><td class="amount" th:text="${performanceAllowance}">1000.00</td></tr>
+                    <tr><td>Arrears</td><td class="amount" th:text="${arrears}">0.00</td></tr>
+                    <tr><td>Bonus</td><td class="amount" th:text="${bonus}">500.00</td></tr>
+                    <tr class="total-row"><td>GROSS EARNINGS</td><td class="amount" th:text="${grossEarnings}">26500.00</td></tr>
+                </table>
+            </td>
+            <!-- DEDUCTIONS COLUMN -->
+            <td style="width: 50%; vertical-align: top;">
+                <table class="salary-table">
+                    <tr>
+                        <th style="background-color: #b91c1c; border-color: #b91c1c;">DEDUCTIONS</th>
+                        <th style="background-color: #b91c1c; border-color: #b91c1c;" class="amount">AMOUNT (₹)</th>
+                    </tr>
+                    <tr><td>Provident Fund (PF)</td><td class="amount" th:text="${pf}">1200.00</td></tr>
+                    <tr><td>Professional Tax</td><td class="amount" th:text="${pt}">200.00</td></tr>
+                    <tr><td>Income Tax (TDS)</td><td class="amount" th:text="${tds}">0.00</td></tr>
+                    <tr><td>Employee State Insurance</td><td class="amount" th:text="${esi}">0.00</td></tr>
+                    <tr><td>Health Insurance</td><td class="amount" th:text="${healthInsurance}">0.00</td></tr>
+                    <tr><td>Loss of Pay (LOP)</td><td class="amount" th:text="${lopAmount}">806.00</td></tr>
+                    <tr><td>&nbsp;</td><td>&nbsp;</td></tr> <!-- Spacing to match rows -->
+                    <tr><td>&nbsp;</td><td>&nbsp;</td></tr>
+                    <tr><td>&nbsp;</td><td>&nbsp;</td></tr>
+                    <tr class="total-row"><td>TOTAL DEDUCTIONS</td><td class="amount" th:text="${totalDeductions}">2206.00</td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <div class="net-pay-section" style="width: 100%; box-sizing: border-box;">
+        <table style="width: 100%;">
+            <tr>
+                <td style="text-align: left;">
+                    <div class="net-pay-title">NET PAY FOR THIS PERIOD</div>
+                </td>
+                <td style="text-align: right;">
+                    <div class="net-pay-amount">₹<span th:text="${netPay}">24294.00</span></div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div class="amount-words" th:text="${amountInWords}">Rupees Twenty Four Thousand Two Hundred Ninety Four Only</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="footer">
+        This is a system-generated payslip and does not require a signature.
+    </div>
+
+</body>
+</html>

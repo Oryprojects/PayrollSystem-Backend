@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body th:replace="~{email/layout :: wrap(~{:: section}, 'Payroll ready for your approval')}">
+<section>
+  <p style="margin:0 0 16px;">Hello <span th:text="${managerName}">Manager</span>,</p>
+  <p style="margin:0 0 16px;">
+    <strong th:text="${runLabel}">Month Year</strong> payroll has been computed. The pay of
+    <span th:text="${peopleText}">2 people who report to you</span> is waiting on your approval.</p>
+  <table role="presentation" cellpadding="0" cellspacing="0">
+    <tr>
+      <td style="background:#1f2a44;border-radius:6px;">
+        <a th:href="${reviewUrl}" style="display:inline-block;padding:11px 26px;color:#ffffff;
+           font-size:14px;font-weight:bold;text-decoration:none;">Review &amp; Approve</a>
+      </td>
+    </tr>
+  </table>
+  <p style="margin:16px 0 0;color:#8a8f98;font-size:12px;">
+    The run cannot be paid until every Reporting Manager has approved the pay of their own reports.</p>
+</section>
+</body>
+</html>

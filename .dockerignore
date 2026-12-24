@@ -1,0 +1,9 @@
+target/
+*.log
+hs_err_pid*.log
+replay_pid*.log
+*.hprof
+*.dump
+.git
+application-local.properties
+maven_tool/

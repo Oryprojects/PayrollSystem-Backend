@@ -1,0 +1,19 @@
+-- Removes the "tasks" table and its backing feature entirely.
+--
+-- TaskController/Task/TaskRepository were a fully-built CRUD API (create,
+-- update, delete, list) with real RBAC, but nothing in the frontend ever
+-- called the create/update/delete endpoints — the only caller anywhere in
+-- `frontend/src` was a read-only "Inspect Tasks" icon on the Manager's
+-- notification bell dropdown (Header.jsx), which opened a modal that could
+-- only ever say "No active tasks found," since no UI path could ever
+-- populate a row. That icon was also wired incorrectly (it treated every
+-- notification's generic relatedEntityId as an employeeId, regardless of
+-- what that ID actually referenced for a given notification type — e.g. a
+-- payroll-run UUID for a "Payroll Ready for Your Approval" notification).
+-- Removed 2026-09-08 at product request, frontend first (Header.jsx —
+-- the icon, handler, modal render and state) then this table, backend-side.
+--
+-- Confirmed empty (0 rows) before this migration — no data-loss risk, no
+-- need for the Loan-removal pattern's "leave the drop for a human to apply
+-- later" caution.
+DROP TABLE IF EXISTS tasks;

@@ -1,0 +1,10 @@
+﻿target/
+*.log
+*.txt
+!.mvn/wrapper/maven-wrapper.properties
+.idea/
+.vscode/
+*.iml
+.env
+application-local.yml
+application-local.properties

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  A mail whose wording an Admin changed in Settings -> E-mails. The text is shown as typed (escaped, never as HTML): each blank-line
+  separated block is a paragraph, and its lines keep their breaks and spacing.
+*/-->
+<body th:replace="~{email/layout :: wrap(~{:: section}, ${heading})}">
+<section>
+  <p th:each="para : ${paragraphs}" style="margin:0 0 16px;white-space:pre-wrap;"><th:block
+      th:each="line, s : ${para}"><span th:text="${line}">line</span><br th:unless="${s.last}"/></th:block></p>
+</section>
+</body>
+</html>

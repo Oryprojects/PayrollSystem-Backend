@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body th:replace="~{email/layout :: wrap(~{:: section}, 'Payroll fully approved')}">
+<section>
+  <p style="margin:0 0 16px;">
+    <strong th:text="${runLabel}">Month Year</strong> has been approved by every
+    department manager and is ready for payment initiation.</p>
+  <table role="presentation" cellpadding="0" cellspacing="0">
+    <tr>
+      <td style="background:#1f2a44;border-radius:6px;">
+        <a th:href="${dashboardUrl}" style="display:inline-block;padding:11px 26px;color:#ffffff;
+           font-size:14px;font-weight:bold;text-decoration:none;">Open Payroll</a>
+      </td>
+    </tr>
+  </table>
+</section>
+</body>
+</html>

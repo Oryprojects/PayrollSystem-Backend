@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Payslip</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            color: #0f172a;
+            background: #ffffff;
+            padding: 24px 32px 28px;
+        }
+
+        /* ── Header ──────────────────────────────────────────────────────────── */
+        .header-table { width: 100%; border-collapse: collapse; }
+
+        .co-primary { font-size: 22px; font-weight: 900; color: #1e3a8a; letter-spacing: 1px; }
+        .co-accent  { font-size: 22px; font-weight: 900; color: #f59e0b; letter-spacing: 1px; }
+
+        .tagline {
+            font-size: 8px;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 3px;
+            margin-bottom: 5px;
+        }
+
+        .addr { font-size: 10px; color: #475569; line-height: 1.6; margin-top: 2px; }
+
+        /* Contact rows (icon + text). Fixed table width forces the long address
+           to wrap onto ~two lines; icons are top-aligned with the first line. */
+        .contact-tbl { border-collapse: collapse; margin-top: 6px; width: 300px; }
+        .contact-ic  { width: 17px; vertical-align: top; padding: 1px 6px 0 0; }
+        .contact-txt { font-size: 10px; color: #475569; line-height: 1.5; vertical-align: top; padding-bottom: 4px; }
+
+        .ps-title { font-size: 18px; font-weight: 900; color: #0f172a; letter-spacing: 1px; text-align: right; }
+        .ps-month { font-size: 12px; color: #64748b; text-align: right; margin-top: 5px; }
+
+        /* ── Divider ─────────────────────────────────────────────────────────── */
+        .divider { border: none; border-top: 2px solid #0f172a; margin: 14px 0 18px 0; width: 100%; }
+
+        /* ── Info section ────────────────────────────────────────────────────── */
+        .info-outer { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+
+        .section-hdr {
+            font-size: 9px;
+            font-weight: 800;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 6px;
+            margin-bottom: 9px;
+        }
+
+        .info-grid { width: 100%; border-collapse: collapse; }
+        .info-lbl { font-size: 10.5px; color: #64748b; width: 120px; padding: 3px 8px 3px 0; vertical-align: top; }
+        .info-val { font-size: 10.5px; font-weight: 700; color: #0f172a; padding: 3px 0; vertical-align: top; }
+
+        /* ── 4-column salary table ───────────────────────────────────────────── */
+        .sal-table { width: 100%; border-collapse: collapse; border: 1px solid #cbd5e1; border-radius: 4px; }
+
+        .sal-table thead tr { background-color: #f8fafc; }
+
+        .sal-table th {
+            font-size: 9px;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 9px 11px;
+            border-bottom: 1px solid #cbd5e1;
+            text-align: left;
+        }
+
+        .sal-table td {
+            font-size: 10.5px;
+            color: #334155;
+            padding: 7px 11px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* last body row — no bottom border */
+        .sal-table tbody tr:last-child td { border-bottom: none; }
+
+        .r { text-align: right; }
+
+        /* Rupee sign uses DejaVu Sans (registered in PayslipPdfService); base
+           Helvetica/Arial lacks U+20B9. Scoped so the rest stays Arial. */
+        .rupee { font-family: 'DejaVu Sans', sans-serif; }
+
+        /* vertical divider between col 2 and col 3 */
+        .vdiv { border-right: 1px solid #cbd5e1; }
+
+        .zero { color: #94a3b8; }
+
+        /* ── Footer row (GROSS / TOTAL DEDUCTIONS) ───────────────────────────── */
+        .foot-row td {
+            font-size: 11px;
+            font-weight: 800;
+            color: #0f172a;
+            padding: 9px 11px;
+            border-top: 2px solid #0f172a;
+            border-bottom: 2px solid #0f172a;
+            background: transparent;
+        }
+
+        /* ── Net Pay row ─────────────────────────────────────────────────────── */
+        .net-row td { padding: 12px 11px; vertical-align: middle; }
+
+        .net-label { font-size: 11px; font-weight: 800; color: #0f172a; }
+        .net-words-lbl { font-size: 8px; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 5px; }
+        .net-words { font-size: 10px; font-weight: 600; color: #0f172a; margin-top: 3px; }
+        .net-amount { font-size: 18px; font-weight: 900; color: #1d4ed8; text-align: right; vertical-align: middle; }
+
+        /* ── Footer note ─────────────────────────────────────────────────────── */
+        .footer-note { margin-top: 22px; font-size: 9.5px; color: #94a3b8; }
+
+        /* ── Print ───────────────────────────────────────────────────────────── */
+        @media print {
+            body { padding: 10mm 14mm; }
+            @page { size: A4; margin: 0; }
+        }
+    </style>
+</head>
+<body th:style="${watermarkUrl != null and !#strings.isEmpty(watermarkUrl)} ? ('background-image:url(' + watermarkUrl + '); background-repeat:no-repeat; background-position:center center;') : ''">
+
+<!-- ── Header ──────────────────────────────────────────────────────────────── -->
+<table class="header-table">
+    <tr>
+        <td style="width: 60%; vertical-align: top;">
+            <!-- Logo if available, otherwise two-tone wordmark.
+                 Flying Saucer (the PDF renderer) IGNORES max-width/max-height, so the
+                 logo must carry explicit width/height attributes or it renders at its
+                 native 600x180 and overflows the page, clipping the ISO badge + title.
+
+                 The 600x180 source canvas has ~65px of transparent padding baked in
+                 above/below the visible logo graphic (content spans rows 32-146) — sized
+                 straight to 160x48 (preserving the 3.33:1 full-canvas aspect ratio) left
+                 the VISIBLE logo noticeably shorter than the full-bleed 58px ISO badge
+                 beside it. Scale the image up so the content band itself is 58px, then
+                 clip the now-oversized padding with an overflow:hidden frame — same
+                 technique as the on-screen preview (PayslipTemplate.module.css). -->
+            <th:block th:if="${logoUrl != null and !#strings.isEmpty(logoUrl)}">
+                <div style="height: 58px; width: 303px; overflow: hidden; position: relative; margin-bottom: 4px;">
+                    <img th:src="${logoUrl}"
+                         style="position: absolute; top: -16.1px; left: 0; height: 90.8px; width: auto;" alt="Logo"/>
+                </div>
+            </th:block>
+            <th:block th:unless="${logoUrl != null and !#strings.isEmpty(logoUrl)}">
+                <div style="margin-bottom: 3px;">
+                    <span class="co-primary">ORY</span><span class="co-accent">FOLKS</span>
+                </div>
+            </th:block>
+
+            <!-- Letterhead company name — the value saved in Settings → General. Rendered
+                 as TEXT so a rename actually shows on the payslip (QA bug SET-001); the
+                 logo/wordmark above is branding, not the legal name. -->
+            <div th:if="${companyName != null and !#strings.isEmpty(companyName)}"
+                 style="font-size: 12.5px; font-weight: bold; color: #0f172a; margin-bottom: 3px;"
+                 th:text="${companyName}">Company Name</div>
+
+            <!-- No "Aspiring Intelligence" tagline here — it is already part of the
+                 logo image. Contact rows below use icons; the address wraps to two
+                 lines within its cell. Duplicate city/state/country line removed —
+                 companyAddress already carries the full address. -->
+            <table class="contact-tbl">
+                <tr>
+                    <td class="contact-ic"><img th:src="${iconLocation}" width="11" height="11" alt=""/></td>
+                    <td class="contact-txt" th:text="${companyAddress}">Address</td>
+                </tr>
+                <!-- Locality line: City, State - Pincode, Country (blank-safe) -->
+                <tr th:if="${companyLocality != null and !#strings.isEmpty(companyLocality)}">
+                    <td class="contact-ic"></td>
+                    <td class="contact-txt" th:text="${companyLocality}">Locality</td>
+                </tr>
+                <tr th:if="${companyPhone != null}">
+                    <td class="contact-ic"><img th:src="${iconPhone}" width="11" height="11" alt=""/></td>
+                    <td class="contact-txt" th:text="${companyPhone}">Phone</td>
+                </tr>
+                <tr th:if="${companyEmail != null}">
+                    <td class="contact-ic"><img th:src="${iconEmail}" width="11" height="11" alt=""/></td>
+                    <td class="contact-txt" th:text="${companyEmail}">Email</td>
+                </tr>
+            </table>
+        </td>
+        <td style="width: 40%; vertical-align: top; text-align: right;">
+            <th:block th:if="${isoUrl != null and !#strings.isEmpty(isoUrl)}">
+                <img th:src="${isoUrl}" style="height: 58px; width: 58px; margin-bottom: 6px;" alt="ISO 27001:2022 Certified Company"/>
+            </th:block>
+            <div class="ps-title">PAYSLIP</div>
+            <div class="ps-month" th:text="${payslip.month + ' ' + payslip.year}">Month Year</div>
+        </td>
+    </tr>
+</table>
+
+<hr class="divider"/>
+
+<!-- ── Employee & Payment Info ─────────────────────────────────────────────── -->
+<table class="info-outer">
+    <tr>
+        <!-- Left: Employee Information -->
+        <td style="width: 50%; vertical-align: top; padding-right: 22px;">
+            <div class="section-hdr">EMPLOYEE INFORMATION</div>
+            <table class="info-grid">
+                <tr>
+                    <td class="info-lbl">Employee Name:</td>
+                    <td class="info-val" th:text="${employee.name}">Name</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">Employee ID:</td>
+                    <td class="info-val" th:text="${employee.employeeId}">ID</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">Designation:</td>
+                    <td class="info-val" th:text="${employee.designation != null ? employee.designation : (employee.role != null ? employee.role : '—')}">Role</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">Department:</td>
+                    <td class="info-val" th:text="${employee.department != null ? employee.department : '—'}">Dept</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">Date of Joining:</td>
+                    <td class="info-val" th:text="${employee.joinDate != null ? #temporals.format(employee.joinDate, 'dd-MMM-yyyy') : '—'}">Date</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">PF Number:</td>
+                    <td class="info-val" th:text="${employee.pfNumber != null ? employee.pfNumber : 'N/A'}">PF</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">PAN Number:</td>
+                    <td class="info-val" th:text="${employee.panNumber != null ? employee.panNumber : 'N/A'}">PAN</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">UAN Number:</td>
+                    <td class="info-val" th:text="${employee.uan != null ? employee.uan : 'N/A'}">UAN</td>
+                </tr>
+            </table>
+        </td>
+
+        <!-- Right: Payment Information -->
+        <td style="width: 50%; vertical-align: top; padding-left: 22px; border-left: 1px solid #e2e8f0;">
+            <div class="section-hdr">PAYMENT INFORMATION</div>
+            <table class="info-grid">
+                <tr>
+                    <td class="info-lbl">Pay Period:</td>
+                    <td class="info-val" th:text="${payslip.month + ' ' + payslip.year}">Period</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">Pay Date:</td>
+                    <td class="info-val" th:text="${payslip.payDate != null ? #temporals.format(payslip.payDate, 'dd-MMM-yyyy') : '—'}">Date</td>
+                </tr>
+                <!-- Paid Days = the cycle's calendar days minus LOP (weekends, holidays, paid leave and present
+                     days are all paid), so Paid Days + LOP Days is the divisor of the LOP row below. Worked out in
+                     PayslipDays: the span stored at generation, or - for the seeded PAID months whose working_days
+                     is the pay MONTH's length - the cycle's own 21st-to-20th length. -->
+                <tr>
+                    <td class="info-lbl">Paid Days:</td>
+                    <td class="info-val" th:text="${paidDaysText}">0</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">LOP Days:</td>
+                    <td class="info-val" th:text="${lopDaysText}">0</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">Bank Name:</td>
+                    <td class="info-val" th:text="${employee.bankName != null ? employee.bankName : 'N/A'}">Bank</td>
+                </tr>
+                <tr>
+                    <td class="info-lbl">Account No:</td>
+                    <td class="info-val" th:text="${maskedAccountNumber}">XXXXXXXXX0000</td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<!-- ── Earnings &amp; Deductions Table ────────────────────────────────────────── -->
+<table class="sal-table">
+    <thead>
+        <tr>
+            <th style="width: 36%;">EARNINGS</th>
+            <th class="r vdiv" style="width: 14%;">AMOUNT (<span class="rupee">&#8377;</span>)</th>
+            <th style="width: 36%;">DEDUCTIONS</th>
+            <th class="r" style="width: 14%;">AMOUNT (<span class="rupee">&#8377;</span>)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- 1: Basic Salary / PF -->
+        <tr>
+            <td>Basic Salary</td>
+            <td th:class="${(payslip.basicSalary == null or payslip.basicSalary == 0) ? 'r vdiv zero' : 'r vdiv'}"
+                th:text="${#numbers.formatDecimal((payslip.basicSalary != null ? payslip.basicSalary : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td>Provident Fund (PF)</td>
+            <td th:class="${(payslip.pf == null or payslip.pf == 0) ? 'r zero' : 'r'}"
+                th:text="${#numbers.formatDecimal((payslip.pf != null ? payslip.pf : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+        </tr>
+        <!-- 2: HRA / Professional Tax -->
+        <tr>
+            <td>House Rent Allowance (HRA)</td>
+            <td th:class="${(payslip.hra == null or payslip.hra == 0) ? 'r vdiv zero' : 'r vdiv'}"
+                th:text="${#numbers.formatDecimal((payslip.hra != null ? payslip.hra : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td>Professional Tax</td>
+            <td th:class="${(payslip.professionalTax == null or payslip.professionalTax == 0) ? 'r zero' : 'r'}"
+                th:text="${#numbers.formatDecimal((payslip.professionalTax != null ? payslip.professionalTax : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+        </tr>
+        <!-- 3: DA / TDS -->
+        <tr>
+            <td>Dearness Allowance</td>
+            <td th:class="${(payslip.da == null or payslip.da == 0) ? 'r vdiv zero' : 'r vdiv'}"
+                th:text="${#numbers.formatDecimal((payslip.da != null ? payslip.da : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td>Income Tax (TDS)</td>
+            <td th:class="${(payslip.tds == null or payslip.tds == 0) ? 'r zero' : 'r'}"
+                th:text="${#numbers.formatDecimal((payslip.tds != null ? payslip.tds : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+        </tr>
+        <!-- 4: Conveyance / ESI -->
+        <tr>
+            <td>Conveyance Allowance</td>
+            <td th:class="${(payslip.convenienceAllowance == null or payslip.convenienceAllowance == 0) ? 'r vdiv zero' : 'r vdiv'}"
+                th:text="${#numbers.formatDecimal((payslip.convenienceAllowance != null ? payslip.convenienceAllowance : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td>Employee State Insurance (ESI)</td>
+            <td th:class="${(payslip.esi == null or payslip.esi == 0) ? 'r zero' : 'r'}"
+                th:text="${#numbers.formatDecimal((payslip.esi != null ? payslip.esi : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+        </tr>
+        <!-- 5: Medical / Health Insurance (not in model → always 0.00) -->
+        <tr>
+            <td>Medical Allowance</td>
+            <td th:class="${(payslip.medicalAllowance == null or payslip.medicalAllowance == 0) ? 'r vdiv zero' : 'r vdiv'}"
+                th:text="${#numbers.formatDecimal((payslip.medicalAllowance != null ? payslip.medicalAllowance : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td>Health Insurance</td>
+            <td class="r zero">0.00</td>
+        </tr>
+        <!-- 6: Special Allowance / LOP -->
+        <tr>
+            <td>Special Allowance</td>
+            <td th:class="${(payslip.specialAllowance == null or payslip.specialAllowance == 0) ? 'r vdiv zero' : 'r vdiv'}"
+                th:text="${#numbers.formatDecimal((payslip.specialAllowance != null ? payslip.specialAllowance : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td>Loss of Pay (LOP)</td>
+            <td th:class="${(payslip.lop == null or payslip.lop == 0) ? 'r zero' : 'r'}"
+                th:text="${#numbers.formatDecimal((payslip.lop != null ? payslip.lop : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+        </tr>
+        <!-- 7: Performance Allowances / (empty) -->
+        <tr>
+            <td>Performance Allowances</td>
+            <td th:class="${(payslip.performanceAllowance == null or payslip.performanceAllowance == 0) ? 'r vdiv zero' : 'r vdiv'}"
+                th:text="${#numbers.formatDecimal((payslip.performanceAllowance != null ? payslip.performanceAllowance : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td></td>
+            <td class="r"></td>
+        </tr>
+        <!-- 8: Arrears / (empty) -->
+        <tr>
+            <td>Arrears</td>
+            <td th:class="${(payslip.arrears == null or payslip.arrears == 0) ? 'r vdiv zero' : 'r vdiv'}"
+                th:text="${#numbers.formatDecimal((payslip.arrears != null ? payslip.arrears : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td></td>
+            <td class="r"></td>
+        </tr>
+        <!-- 9: Bonus / (empty) -->
+        <tr>
+            <td>Bonus</td>
+            <td th:class="${(payslip.bonus == null or payslip.bonus == 0) ? 'r vdiv zero' : 'r vdiv'}"
+                th:text="${#numbers.formatDecimal((payslip.bonus != null ? payslip.bonus : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            <td></td>
+            <td class="r"></td>
+        </tr>
+    </tbody>
+    <tfoot>
+        <!-- GROSS EARNINGS / TOTAL DEDUCTIONS footer row -->
+        <tr class="foot-row">
+            <td>GROSS EARNINGS</td>
+            <td class="r vdiv"><span class="rupee">&#8377;</span> <span th:text="${#numbers.formatDecimal((payslip.grossSalary != null ? payslip.grossSalary : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+            <td>TOTAL DEDUCTIONS</td>
+            <td class="r"><span class="rupee">&#8377;</span> <span th:text="${#numbers.formatDecimal((payslip.totalDeductions != null ? payslip.totalDeductions : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+        </tr>
+        <!-- Net Pay row -->
+        <tr class="net-row">
+            <td colspan="3">
+                <div class="net-label">NET PAY (Gross Earnings - Total Deductions)</div>
+                <div class="net-words-lbl">AMOUNT IN WORDS</div>
+                <div class="net-words" th:text="${netSalaryInWords}">Words</div>
+            </td>
+            <td class="net-amount" style="border-left: 1px solid #e2e8f0;">
+                <span class="rupee">&#8377;</span><br/><span th:text="${#numbers.formatDecimal((payslip.netSalary != null ? payslip.netSalary : 0.0), 1, 'COMMA', 2, 'POINT')}">0.00</span>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+
+<div class="footer-note">
+    This is a system-generated payslip and does not require a signature.
+</div>
+
+</body>
+</html>

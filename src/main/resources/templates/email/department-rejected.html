@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body th:replace="~{email/layout :: wrap(~{:: section}, 'A department was rejected')}">
+<section>
+  <p style="margin:0 0 16px;">
+    <strong th:text="${departmentName}">Engineering</strong> was rejected by
+    <strong th:text="${rejectedBy}">Manager</strong> for
+    <strong th:text="${runLabel}">Month Year</strong> — the run is held in review until
+    this is fixed and resubmitted.</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
+         style="background:#fdf2f2;border-left:4px solid #d9534f;border-radius:4px;">
+    <tr>
+      <td style="padding:12px 16px;font-size:13px;color:#7a2f2c;line-height:1.6;">
+        <strong>Reason given:</strong> <span th:text="${reason}">reason text</span>
+      </td>
+    </tr>
+  </table>
+  <p style="margin:16px 0 0;">Every other department's sign-off is unaffected — only
+    <span th:text="${departmentName}">this department</span> blocks the run.</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:14px;">
+    <tr>
+      <td style="background:#1f2a44;border-radius:6px;">
+        <a th:href="${fixUrl}" style="display:inline-block;padding:11px 26px;color:#ffffff;
+           font-size:14px;font-weight:bold;text-decoration:none;">Open Payroll</a>
+      </td>
+    </tr>
+  </table>
+</section>
+</body>
+</html>

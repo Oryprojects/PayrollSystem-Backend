@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>ID Document</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            color: #0f172a;
+            background: #f1f5f9;
+            padding: 60px 0;
+        }
+
+        /* Card is centered on the page — this represents a scanned/photographed
+           physical card, not a full-page government form. */
+        .card {
+            width: 420px;
+            margin: 0 auto;
+            border: 1.5px solid #1e3a8a;
+            border-radius: 10px;
+            background: #ffffff;
+            padding: 18px 20px;
+        }
+
+        .card-header-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+        .dept-line1 { font-size: 11px; font-weight: 800; color: #1e3a8a; letter-spacing: 0.5px; }
+        .dept-line2 { font-size: 9px; color: #64748b; letter-spacing: 1px; margin-top: 2px; }
+
+        .card-divider { border: none; border-top: 1.5px solid #1e3a8a; margin: 8px 0 12px 0; }
+
+        .card-title { font-size: 9.5px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px; }
+
+        .body-table { width: 100%; border-collapse: collapse; }
+        .photo-cell { width: 78px; vertical-align: top; padding-right: 14px; }
+        .photo-box {
+            width: 70px; height: 84px;
+            border: 1px solid #cbd5e1;
+            background-color: #f1f5f9;
+            color: #94a3b8;
+            font-size: 8px;
+            text-align: center;
+            line-height: 84px;
+        }
+        .fields-cell { vertical-align: top; }
+        .f-row { margin-bottom: 6px; }
+        .f-label { font-size: 8.5px; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; display: block; }
+        .f-value { font-size: 11px; font-weight: 700; color: #0f172a; }
+
+        .id-number-box {
+            margin-top: 14px;
+            padding: 8px 10px;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            text-align: center;
+        }
+        .id-number { font-size: 15px; font-weight: 900; color: #1e3a8a; letter-spacing: 2px; }
+
+        .card-footer-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        .sig-line { border-top: 1px solid #94a3b8; width: 130px; padding-top: 4px; font-size: 8px; color: #94a3b8; text-align: center; }
+
+        .page-note { width: 420px; margin: 14px auto 0; font-size: 8px; color: #94a3b8; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <table class="card-header-table">
+            <tr>
+                <td>
+                    <div class="dept-line1" th:text="${deptLine1}">DEPARTMENT NAME</div>
+                    <div class="dept-line2" th:text="${deptLine2}">GOVT. OF INDIA</div>
+                </td>
+            </tr>
+        </table>
+        <hr class="card-divider"/>
+        <div class="card-title" th:text="${cardTitle}">CARD TITLE</div>
+
+        <table class="body-table">
+            <tr>
+                <td class="photo-cell">
+                    <div class="photo-box">PHOTO</div>
+                </td>
+                <td class="fields-cell">
+                    <div class="f-row" th:each="f : ${fields}">
+                        <span class="f-label" th:text="${f[0]}">Label</span>
+                        <span class="f-value" th:text="${f[1]}">Value</span>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="id-number-box">
+            <span class="id-number" th:text="${idNumber}">XXXX XXXX XXXX</span>
+        </div>
+
+        <table class="card-footer-table">
+            <tr>
+                <td align="right">
+                    <div class="sig-line">Signature</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>
